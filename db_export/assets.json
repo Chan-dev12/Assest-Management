@@ -1,0 +1,153 @@
+{
+  "_id": {
+    "$oid": "69e2091c53da9ea5341964a6"
+  },
+  "name": "HP Laptop",
+  "category": "IT Asset",
+  "serialNumber": "DL001",
+  "purchaseDate": {
+    "$date": "2026-04-17T00:00:00.000Z"
+  },
+  "status": "Available",
+  "assignedTo": null,
+  "location": "Chennai Office",
+  "createdBy": {
+    "$oid": "69e207cf53da9ea5341964a4"
+  },
+  "createdAt": {
+    "$date": "2026-04-17T10:19:08.100Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-21T10:35:49.446Z"
+  },
+  "__v": 0
+}
+
+{
+  "_id": {
+    "$oid": "69e209be53da9ea5341964a9"
+  },
+  "name": "HP Laptop",
+  "category": "IT Asset",
+  "serialNumber": "DL002",
+  "purchaseDate": {
+    "$date": "2026-04-17T00:00:00.000Z"
+  },
+  "status": "Assigned",
+  "assignedTo": {
+    "$oid": "69e2329ec659ebfaabcade62"
+  },
+  "location": "Chennai Office",
+  "createdBy": {
+    "$oid": "69e207cf53da9ea5341964a4"
+  },
+  "createdAt": {
+    "$date": "2026-04-17T10:21:50.897Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-17T13:23:33.101Z"
+  },
+  "__v": 0
+}
+
+{
+  "_id": {
+    "$oid": "69e5c41e24fb538af68b4521"
+  },
+  "name": "headset",
+  "category": "Office Equipment",
+  "serialNumber": "7527uik",
+  "purchaseDate": {
+    "$date": "2026-04-20T00:00:00.000Z"
+  },
+  "status": "Assigned",
+  "assignedTo": {
+    "$oid": "69e2329ec659ebfaabcade62"
+  },
+  "location": "chennai",
+  "createdBy": {
+    "$oid": "69e207cf53da9ea5341964a4"
+  },
+  "createdAt": {
+    "$date": "2026-04-20T06:13:50.881Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-21T04:32:09.106Z"
+  },
+  "__v": 0
+}
+
+{
+  "_id": {
+    "$oid": "69fe1577bec48853e105264d"
+  },
+  "name": "headset",
+  "category": "IT Asset",
+  "serialNumber": "2564",
+  "purchaseDate": {
+    "$date": "2024-04-15T00:00:00.000Z"
+  },
+  "status": "Available",
+  "assignedTo": null,
+  "location": "hyderabad",
+  "createdBy": {
+    "$oid": "69e207cf53da9ea5341964a4"
+  },
+  "createdAt": {
+    "$date": "2026-05-08T16:55:19.578Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-08T16:55:19.578Z"
+  },
+  "__v": 0
+}
+
+{
+  "_id": {
+    "$oid": "69fe158fbec48853e1052658"
+  },
+  "name": "chair",
+  "category": "Office Equipment",
+  "serialNumber": "3489",
+  "purchaseDate": {
+    "$date": "2026-04-25T00:00:00.000Z"
+  },
+  "status": "Available",
+  "assignedTo": null,
+  "location": "hyderabad",
+  "createdBy": {
+    "$oid": "69e207cf53da9ea5341964a4"
+  },
+  "createdAt": {
+    "$date": "2026-05-08T16:55:43.764Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-08T16:55:43.764Z"
+  },
+  "__v": 0
+}
+
+{
+  "_id": {
+    "$oid": "69fe15b0bec48853e1052663"
+  },
+  "name": "llm Access",
+  "category": "Software License",
+  "serialNumber": "4697",
+  "purchaseDate": {
+    "$date": "2026-03-29T00:00:00.000Z"
+  },
+  "status": "Available",
+  "assignedTo": null,
+  "location": "hyderabad",
+  "createdBy": {
+    "$oid": "69e207cf53da9ea5341964a4"
+  },
+  "createdAt": {
+    "$date": "2026-05-08T16:56:16.209Z"
+  },
+  "updatedAt": {
+    "$date": "2026-05-08T16:56:16.209Z"
+  },
+  "__v": 0
+}

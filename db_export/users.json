@@ -1,0 +1,48 @@
+{
+  "_id": {
+    "$oid": "69e207cf53da9ea5341964a4"
+  },
+  "name": "Chanthru",
+  "email": "admin@gmail.com",
+  "password": "$2b$10$x4k68OmVX34.3mqOnn14ueZ4EJYtc.QkIpSdiLUlxM5j4LeqPm.qS",
+  "role": "admin",
+  "createdAt": {
+    "$date": "2026-04-17T10:13:35.307Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-17T10:13:35.307Z"
+  },
+  "__v": 0
+}
+{
+  "_id": {
+    "$oid": "69e20ee501615ae996ebc1d3"
+  },
+  "name": "Viewer1",
+  "email": "viewer@gmail.com",
+  "password": "$2b$10$xwJocHF/5ktDt7wCLDLyu.9.MVz1B5QMbxE1W973FjZ0kqz5soZ92",
+  "role": "viewer",
+  "createdAt": {
+    "$date": "2026-04-17T10:43:49.920Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-17T10:43:49.920Z"
+  },
+  "__v": 0
+}
+{
+  "_id": {
+    "$oid": "69e2329ec659ebfaabcade62"
+  },
+  "name": "chan",
+  "email": "chan@gmail.com",
+  "password": "$2b$10$8oFB3wKgUa3FD2I9o2LXvOYFeZ5/TgOl1fr4Ix9EFVOJrqL9ageAa",
+  "role": "viewer",
+  "createdAt": {
+    "$date": "2026-04-17T13:16:14.632Z"
+  },
+  "updatedAt": {
+    "$date": "2026-04-17T13:16:14.632Z"
+  },
+  "__v": 0
+}
