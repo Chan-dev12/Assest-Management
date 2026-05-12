@@ -110,23 +110,48 @@ function Chatbot() {
         onClick={() => setIsOpen(!isOpen)}
         title="Open chatbot"
       >
-        💬
+        <span style={styles.floatIcon}>🤖</span>
+        <span style={styles.pulse}></span>
       </div>
 
       {isOpen && (
         <div style={styles.chatContainer}>
           <div style={styles.header}>
-            <span>Asset Chatbot</span>
+            <div style={styles.headerLeft}>
+              <div style={styles.botAvatar}>AI</div>
+              <div>
+                <div style={styles.headerTitle}>Asset Assistant</div>
+                <div style={styles.headerSub}>
+                  {userRole === "admin" ? "Admin mode" : "User mode"} • Online
+                </div>
+              </div>
+            </div>
 
             <div style={styles.headerActions}>
               <button onClick={clearChat} style={styles.clearBtn}>
                 Clear
               </button>
 
-              <span style={styles.closeBtn} onClick={() => setIsOpen(false)}>
-                ✖
-              </span>
+              <button
+                style={styles.closeBtn}
+                onClick={() => setIsOpen(false)}
+                title="Close"
+              >
+                ✕
+              </button>
             </div>
+          </div>
+
+          <div style={styles.quickBar}>
+            <button onClick={() => setInput("available assets")} style={styles.quickBtn}>
+              Available
+            </button>
+            <button onClick={() => setInput("assigned assets")} style={styles.quickBtn}>
+              Assigned
+            </button>
+            <button onClick={() => setInput("my assets")} style={styles.quickBtn}>
+              My Assets
+            </button>
           </div>
 
           <div style={styles.chatBox}>
@@ -139,12 +164,14 @@ function Chatbot() {
                     msg.sender === "user" ? "flex-end" : "flex-start",
                 }}
               >
+                {msg.sender === "bot" && <div style={styles.smallAvatar}>🤖</div>}
+
                 <div
                   style={{
                     ...styles.message,
-                    backgroundColor:
-                      msg.sender === "user" ? "#2563eb" : "#e5e7eb",
-                    color: msg.sender === "user" ? "#ffffff" : "#111827",
+                    ...(msg.sender === "user"
+                      ? styles.userMessage
+                      : styles.botMessage),
                   }}
                 >
                   {msg.text}
@@ -154,14 +181,11 @@ function Chatbot() {
 
             {loading && (
               <div style={styles.messageWrapper}>
-                <div
-                  style={{
-                    ...styles.message,
-                    backgroundColor: "#e5e7eb",
-                    color: "#111827",
-                  }}
-                >
-                  Typing...
+                <div style={styles.smallAvatar}>🤖</div>
+                <div style={{ ...styles.message, ...styles.botMessage }}>
+                  <span style={styles.typingDot}>●</span>{" "}
+                  <span style={styles.typingDot}>●</span>{" "}
+                  <span style={styles.typingDot}>●</span>
                 </div>
               </div>
             )}
@@ -175,16 +199,20 @@ function Chatbot() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-              placeholder="Type message..."
+              placeholder="Ask about assets..."
               style={styles.input}
             />
 
             <button
               onClick={sendMessage}
-              style={styles.sendBtn}
+              style={{
+                ...styles.sendBtn,
+                opacity: loading ? 0.7 : 1,
+                cursor: loading ? "not-allowed" : "pointer",
+              }}
               disabled={loading}
             >
-              Send
+              ➤
             </button>
           </div>
         </div>
@@ -196,117 +224,227 @@ function Chatbot() {
 const styles = {
   floatingButton: {
     position: "fixed",
-    bottom: "20px",
-    right: "20px",
-    width: "60px",
-    height: "60px",
-    borderRadius: "50%",
-    backgroundColor: "#007bff",
+    bottom: "24px",
+    right: "24px",
+    width: "66px",
+    height: "66px",
+    borderRadius: "22px",
+    background: "linear-gradient(135deg,#2563eb,#06b6d4)",
     color: "#fff",
-    fontSize: "24px",
+    fontSize: "26px",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
     cursor: "pointer",
-    zIndex: 1000,
-    boxShadow: "0 4px 10px rgba(0,0,0,0.2)",
+    zIndex: 2000,
+    boxShadow: "0 18px 45px rgba(37,99,235,0.45)",
+    border: "1px solid rgba(255,255,255,0.25)",
+    position: "fixed",
+  },
+
+  floatIcon: {
+    position: "relative",
+    zIndex: 2,
+  },
+
+  pulse: {
+    position: "absolute",
+    width: "66px",
+    height: "66px",
+    borderRadius: "22px",
+    background: "rgba(6,182,212,0.35)",
+    filter: "blur(10px)",
+    zIndex: 1,
   },
 
   chatContainer: {
     position: "fixed",
-    bottom: "90px",
-    right: "20px",
-    width: "360px",
-    height: "500px",
-    backgroundColor: "#fff",
-    border: "1px solid #ccc",
-    borderRadius: "12px",
+    bottom: "100px",
+    right: "24px",
+    width: "390px",
+    height: "560px",
+    background:
+      "linear-gradient(180deg, rgba(15,23,42,0.96), rgba(2,6,23,0.96))",
+    border: "1px solid rgba(255,255,255,0.12)",
+    borderRadius: "26px",
     display: "flex",
     flexDirection: "column",
-    zIndex: 1000,
-    boxShadow: "0 8px 20px rgba(0,0,0,0.15)",
+    zIndex: 2000,
+    boxShadow: "0 28px 80px rgba(0,0,0,0.42)",
     overflow: "hidden",
+    backdropFilter: "blur(18px)",
   },
 
   header: {
-    backgroundColor: "#007bff",
+    background: "linear-gradient(135deg,#2563eb,#06b6d4)",
     color: "#fff",
-    padding: "12px 14px",
+    padding: "16px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    fontWeight: "600",
-    fontSize: "18px",
+  },
+
+  headerLeft: {
+    display: "flex",
+    alignItems: "center",
+    gap: "12px",
+  },
+
+  botAvatar: {
+    width: "42px",
+    height: "42px",
+    borderRadius: "14px",
+    background: "rgba(255,255,255,0.18)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontWeight: "900",
+    border: "1px solid rgba(255,255,255,0.24)",
+  },
+
+  headerTitle: {
+    fontWeight: "900",
+    fontSize: "17px",
+  },
+
+  headerSub: {
+    fontSize: "12px",
+    opacity: 0.9,
+    marginTop: "2px",
   },
 
   headerActions: {
     display: "flex",
     alignItems: "center",
-    gap: "10px",
+    gap: "8px",
   },
 
   clearBtn: {
-    background: "#ffffff",
-    color: "#007bff",
-    border: "none",
-    borderRadius: "6px",
-    padding: "4px 8px",
+    background: "rgba(255,255,255,0.18)",
+    color: "#fff",
+    border: "1px solid rgba(255,255,255,0.2)",
+    borderRadius: "10px",
+    padding: "7px 10px",
     cursor: "pointer",
     fontSize: "12px",
-    fontWeight: "600",
+    fontWeight: "800",
   },
 
   closeBtn: {
+    width: "30px",
+    height: "30px",
+    borderRadius: "10px",
+    border: "1px solid rgba(255,255,255,0.2)",
+    background: "rgba(255,255,255,0.14)",
+    color: "#fff",
     cursor: "pointer",
-    fontSize: "20px",
-    lineHeight: 1,
+    fontWeight: "900",
+  },
+
+  quickBar: {
+    display: "flex",
+    gap: "8px",
+    padding: "12px",
+    background: "rgba(255,255,255,0.04)",
+    borderBottom: "1px solid rgba(255,255,255,0.08)",
+  },
+
+  quickBtn: {
+    flex: 1,
+    padding: "8px",
+    borderRadius: "999px",
+    border: "1px solid rgba(255,255,255,0.12)",
+    background: "rgba(255,255,255,0.08)",
+    color: "#dbeafe",
+    fontSize: "12px",
+    fontWeight: "800",
+    cursor: "pointer",
   },
 
   chatBox: {
     flex: 1,
-    padding: "12px",
+    padding: "14px",
     overflowY: "auto",
     display: "flex",
     flexDirection: "column",
-    backgroundColor: "#f9fafb",
+    background:
+      "radial-gradient(circle at top left, rgba(37,99,235,0.16), transparent 30%)",
   },
 
   messageWrapper: {
     display: "flex",
-    marginBottom: "10px",
+    alignItems: "flex-end",
+    gap: "8px",
+    marginBottom: "12px",
+  },
+
+  smallAvatar: {
+    width: "28px",
+    height: "28px",
+    borderRadius: "10px",
+    background: "rgba(255,255,255,0.1)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    fontSize: "14px",
+    flexShrink: 0,
   },
 
   message: {
-    padding: "10px 12px",
-    borderRadius: "10px",
-    maxWidth: "80%",
+    padding: "11px 13px",
+    borderRadius: "16px",
+    maxWidth: "78%",
     wordBreak: "break-word",
-    fontSize: "15px",
+    fontSize: "14px",
+    lineHeight: "1.5",
+  },
+
+  userMessage: {
+    background: "linear-gradient(135deg,#2563eb,#3b82f6)",
+    color: "#ffffff",
+    borderBottomRightRadius: "6px",
+    boxShadow: "0 8px 20px rgba(37,99,235,0.22)",
+  },
+
+  botMessage: {
+    background: "rgba(255,255,255,0.1)",
+    color: "#e2e8f0",
+    border: "1px solid rgba(255,255,255,0.08)",
+    borderBottomLeftRadius: "6px",
+  },
+
+  typingDot: {
+    color: "#93c5fd",
+    fontSize: "10px",
   },
 
   inputArea: {
     display: "flex",
-    borderTop: "1px solid #ccc",
-    backgroundColor: "#fff",
+    padding: "12px",
+    gap: "10px",
+    borderTop: "1px solid rgba(255,255,255,0.08)",
+    background: "rgba(15,23,42,0.96)",
   },
 
   input: {
     flex: 1,
-    padding: "12px",
-    border: "none",
+    padding: "13px 14px",
+    border: "1px solid rgba(255,255,255,0.12)",
+    borderRadius: "16px",
     outline: "none",
-    fontSize: "15px",
-    color: "#111827",
+    fontSize: "14px",
+    color: "#fff",
+    background: "rgba(255,255,255,0.08)",
   },
 
   sendBtn: {
-    padding: "12px 16px",
+    width: "48px",
     border: "none",
-    backgroundColor: "#007bff",
+    borderRadius: "16px",
+    background: "linear-gradient(135deg,#2563eb,#06b6d4)",
     color: "#fff",
-    cursor: "pointer",
-    fontSize: "15px",
-    fontWeight: "500",
+    fontWeight: "900",
+    fontSize: "18px",
   },
 };
 

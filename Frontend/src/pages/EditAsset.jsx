@@ -4,6 +4,7 @@ import API from "../services/api";
 
 function EditAsset() {
   const { id } = useParams();
+
   const navigate = useNavigate();
 
   const [name, setName] = useState("");
@@ -18,6 +19,7 @@ function EditAsset() {
     const fetchAsset = async () => {
       try {
         const res = await API.get(`/assets/${id}`);
+
         const data = res.data;
 
         setName(data.name);
@@ -57,185 +59,415 @@ function EditAsset() {
     }
   };
 
+  const isSuccess = message === "Asset updated successfully";
+
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#f4f7fb",
-        padding: "30px",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "700px",
-          margin: "0 auto",
-          backgroundColor: "#fff",
-          padding: "28px",
-          borderRadius: "14px",
-          boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "20px",
-            flexWrap: "wrap",
-            gap: "10px",
-          }}
-        >
+    <div style={styles.page}>
+      <div style={styles.overlay}></div>
+
+      <div style={styles.container}>
+        <div style={styles.header}>
           <div>
-            <h1 style={{ margin: 0, color: "#1f2937" }}>Edit Asset</h1>
-            <p style={{ margin: "8px 0 0", color: "#6b7280" }}>
-              Update the asset details below
+            <p style={styles.smallText}>UPDATE ASSET</p>
+
+            <h1 style={styles.title}>Edit Asset</h1>
+
+            <p style={styles.subtitle}>
+              Modify the asset information, status, category, and location.
             </p>
           </div>
 
           <button
             onClick={() => navigate("/assets")}
-            style={backBtn}
+            style={styles.backBtn}
           >
-            Back to Assets
+            ⬅ Back to Assets
           </button>
         </div>
 
-        {message && (
-          <p
-            style={{
-              backgroundColor:
-                message === "Asset updated successfully" ? "#dcfce7" : "#fee2e2",
-              color:
-                message === "Asset updated successfully" ? "#166534" : "#991b1b",
-              padding: "10px",
-              borderRadius: "8px",
-              marginBottom: "20px",
-            }}
-          >
-            {message}
-          </p>
-        )}
-
-        <form onSubmit={handleUpdate}>
-          <div style={gridStyle}>
-            <div>
-              <label style={labelStyle}>Name</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                style={inputStyle}
-                required
-              />
-            </div>
+        <div style={styles.formCard}>
+          <div style={styles.cardHeader}>
+            <div style={styles.iconBox}>✏️</div>
 
             <div>
-              <label style={labelStyle}>Category</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                style={inputStyle}
-              >
-                <option value="IT Asset">IT Asset</option>
-                <option value="Office Equipment">Office Equipment</option>
-                <option value="Software License">Software License</option>
-              </select>
-            </div>
+              <h2 style={styles.cardTitle}>Asset Information</h2>
 
-            <div>
-              <label style={labelStyle}>Serial Number</label>
-              <input
-                type="text"
-                value={serialNumber}
-                onChange={(e) => setSerialNumber(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-
-            <div>
-              <label style={labelStyle}>Purchase Date</label>
-              <input
-                type="date"
-                value={purchaseDate}
-                onChange={(e) => setPurchaseDate(e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-
-            <div>
-              <label style={labelStyle}>Status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                style={inputStyle}
-              >
-                <option value="Available">Available</option>
-                <option value="Assigned">Assigned</option>
-                <option value="Maintenance">Maintenance</option>
-              </select>
-            </div>
-
-            <div>
-              <label style={labelStyle}>Location</label>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                style={inputStyle}
-              />
+              <p style={styles.cardSubtitle}>
+                Update the selected asset details below.
+              </p>
             </div>
           </div>
 
-          <button type="submit" style={updateBtn}>
-            Update Asset
-          </button>
-        </form>
+          {message && (
+            <div
+              style={{
+                ...styles.messageBox,
+                background: isSuccess
+                  ? "rgba(16,185,129,0.16)"
+                  : "rgba(239,68,68,0.16)",
+
+                color: isSuccess ? "#86efac" : "#fecaca",
+
+                borderColor: isSuccess
+                  ? "rgba(16,185,129,0.3)"
+                  : "rgba(239,68,68,0.3)",
+              }}
+            >
+              {message}
+            </div>
+          )}
+
+          <form onSubmit={handleUpdate}>
+            <div style={styles.grid}>
+              <div style={styles.formGroup}>
+                <label style={styles.label}>Asset Name</label>
+
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter asset name"
+                  style={styles.input}
+                  required
+                />
+              </div>
+
+              <div style={styles.formGroup}>
+                <label style={styles.label}>Category</label>
+
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  style={styles.input}
+                >
+                  <option value="IT Asset">IT Asset</option>
+
+                  <option value="Office Equipment">
+                    Office Equipment
+                  </option>
+
+                  <option value="Software License">
+                    Software License
+                  </option>
+                </select>
+              </div>
+
+              <div style={styles.formGroup}>
+                <label style={styles.label}>Serial Number</label>
+
+                <input
+                  type="text"
+                  value={serialNumber}
+                  onChange={(e) => setSerialNumber(e.target.value)}
+                  placeholder="Enter serial number"
+                  style={styles.input}
+                />
+              </div>
+
+              <div style={styles.formGroup}>
+                <label style={styles.label}>Purchase Date</label>
+
+                <input
+                  type="date"
+                  value={purchaseDate}
+                  onChange={(e) => setPurchaseDate(e.target.value)}
+                  style={styles.input}
+                />
+              </div>
+
+              <div style={styles.formGroup}>
+                <label style={styles.label}>Status</label>
+
+                <select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value)}
+                  style={styles.input}
+                >
+                  <option value="Available">Available</option>
+
+                  <option value="Assigned">Assigned</option>
+
+                  <option value="Maintenance">Maintenance</option>
+                </select>
+              </div>
+
+              <div style={styles.formGroup}>
+                <label style={styles.label}>Location</label>
+
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Enter location"
+                  style={styles.input}
+                />
+              </div>
+            </div>
+
+            <div style={styles.actions}>
+              <button type="submit" style={styles.updateBtn}>
+                ✅ Update Asset
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate("/assets")}
+                style={styles.cancelBtn}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
 }
 
-const gridStyle = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-  gap: "18px",
-  marginBottom: "24px",
+const glass = {
+  background: "rgba(255,255,255,0.08)",
+  border: "1px solid rgba(255,255,255,0.12)",
+  backdropFilter: "blur(18px)",
+  borderRadius: "26px",
 };
 
-const labelStyle = {
-  display: "block",
-  marginBottom: "6px",
-  fontWeight: "600",
-  color: "#374151",
-};
+const styles = {
+  page: {
+    minHeight: "100vh",
+    background:
+      "radial-gradient(circle at top left, #1d4ed8 0, transparent 25%), radial-gradient(circle at bottom right, #06b6d4 0, transparent 25%), linear-gradient(135deg, #020617 0%, #0f172a 50%, #111827 100%)",
 
-const inputStyle = {
-  width: "100%",
-  padding: "12px",
-  border: "1px solid #d1d5db",
-  borderRadius: "8px",
-  outline: "none",
-  boxSizing: "border-box",
-};
+    padding: "40px",
 
-const updateBtn = {
-  padding: "12px 18px",
-  backgroundColor: "#2563eb",
-  color: "#fff",
-  border: "none",
-  borderRadius: "8px",
-  cursor: "pointer",
-  fontWeight: "600",
-};
+    color: "#fff",
 
-const backBtn = {
-  padding: "10px 16px",
-  backgroundColor: "#6b7280",
-  color: "#fff",
-  border: "none",
-  borderRadius: "8px",
-  cursor: "pointer",
+    position: "relative",
+  },
+
+  overlay: {
+    position: "absolute",
+
+    inset: 0,
+
+    background:
+      "linear-gradient(to bottom right, rgba(255,255,255,0.02), transparent)",
+  },
+
+  container: {
+    position: "relative",
+
+    zIndex: 2,
+
+    maxWidth: "980px",
+
+    margin: "0 auto",
+  },
+
+  header: {
+    display: "flex",
+
+    justifyContent: "space-between",
+
+    alignItems: "center",
+
+    gap: "20px",
+
+    flexWrap: "wrap",
+
+    marginBottom: "28px",
+  },
+
+  smallText: {
+    color: "#93c5fd",
+
+    letterSpacing: "1px",
+
+    fontWeight: "800",
+
+    marginBottom: "8px",
+  },
+
+  title: {
+    margin: 0,
+
+    fontSize: "42px",
+
+    fontWeight: "800",
+  },
+
+  subtitle: {
+    color: "#cbd5e1",
+
+    marginTop: "10px",
+
+    maxWidth: "620px",
+
+    lineHeight: "1.7",
+  },
+
+  backBtn: {
+    padding: "14px 20px",
+
+    borderRadius: "14px",
+
+    border: "none",
+
+    background: "rgba(255,255,255,0.12)",
+
+    color: "#fff",
+
+    fontWeight: "800",
+
+    cursor: "pointer",
+  },
+
+  formCard: {
+    ...glass,
+
+    padding: "32px",
+
+    boxShadow: "0 24px 70px rgba(0,0,0,0.28)",
+  },
+
+  cardHeader: {
+    display: "flex",
+
+    alignItems: "center",
+
+    gap: "18px",
+
+    marginBottom: "26px",
+  },
+
+  iconBox: {
+    width: "70px",
+
+    height: "70px",
+
+    borderRadius: "22px",
+
+    background: "linear-gradient(135deg,#2563eb,#06b6d4)",
+
+    display: "flex",
+
+    alignItems: "center",
+
+    justifyContent: "center",
+
+    fontSize: "32px",
+
+    boxShadow: "0 16px 35px rgba(37,99,235,0.35)",
+  },
+
+  cardTitle: {
+    margin: 0,
+
+    fontSize: "26px",
+  },
+
+  cardSubtitle: {
+    margin: "8px 0 0",
+
+    color: "#cbd5e1",
+  },
+
+  messageBox: {
+    padding: "14px",
+
+    borderRadius: "16px",
+
+    border: "1px solid",
+
+    marginBottom: "22px",
+
+    fontWeight: "700",
+  },
+
+  grid: {
+    display: "grid",
+
+    gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+
+    gap: "20px",
+
+    marginBottom: "28px",
+  },
+
+  formGroup: {
+    display: "flex",
+
+    flexDirection: "column",
+  },
+
+  label: {
+    marginBottom: "8px",
+
+    fontWeight: "800",
+
+    color: "#e2e8f0",
+
+    fontSize: "14px",
+  },
+
+  input: {
+    width: "100%",
+
+    padding: "14px",
+
+    border: "1px solid rgba(255,255,255,0.12)",
+
+    borderRadius: "14px",
+
+    outline: "none",
+
+    background: "rgba(255,255,255,0.1)",
+
+    color: "#fff",
+
+    fontSize: "15px",
+  },
+
+  actions: {
+    display: "flex",
+
+    gap: "14px",
+
+    flexWrap: "wrap",
+  },
+
+  updateBtn: {
+    padding: "14px 22px",
+
+    background: "linear-gradient(135deg,#2563eb,#3b82f6)",
+
+    color: "#fff",
+
+    border: "none",
+
+    borderRadius: "14px",
+
+    cursor: "pointer",
+
+    fontWeight: "800",
+
+    boxShadow: "0 14px 30px rgba(37,99,235,0.28)",
+  },
+
+  cancelBtn: {
+    padding: "14px 22px",
+
+    background: "rgba(255,255,255,0.12)",
+
+    color: "#fff",
+
+    border: "none",
+
+    borderRadius: "14px",
+
+    cursor: "pointer",
+
+    fontWeight: "800",
+  },
 };
 
 export default EditAsset;

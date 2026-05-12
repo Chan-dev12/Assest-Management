@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -19,9 +19,15 @@ function AdminRoute({ children }) {
   return children;
 }
 
-function App() {
+function AppContent() {
+  const location = useLocation();
+  const token = localStorage.getItem("token");
+
+  const hideChatbotRoutes = ["/", "/register"];
+  const showChatbot = token && !hideChatbotRoutes.includes(location.pathname);
+
   return (
-    <BrowserRouter>
+    <>
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -78,7 +84,15 @@ function App() {
         />
       </Routes>
 
-      <Chatbot />
+      {showChatbot && <Chatbot />}
+    </>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }

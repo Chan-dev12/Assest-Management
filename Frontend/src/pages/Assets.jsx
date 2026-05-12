@@ -12,6 +12,7 @@ function Assets() {
   const navigate = useNavigate();
 
   const user = JSON.parse(localStorage.getItem("user"));
+
   const isAdmin = user?.role === "admin";
 
   const fetchAssets = async () => {
@@ -28,12 +29,17 @@ function Assets() {
   }, []);
 
   const handleDelete = async (id) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this asset?");
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this asset?"
+    );
+
     if (!confirmDelete) return;
 
     try {
       await API.delete(`/assets/${id}`);
+
       setMessage("Asset deleted successfully");
+
       fetchAssets();
     } catch (error) {
       setMessage(error.response?.data?.message || "Failed to delete asset");
@@ -43,9 +49,12 @@ function Assets() {
   const handleAssign = async (id) => {
     try {
       const res = await API.get("/users");
+
       const users = res.data;
 
-      const userList = users.map((u) => `${u._id} - ${u.name}`).join("\n");
+      const userList = users
+        .map((u) => `${u._id} - ${u.name}`)
+        .join("\n");
 
       const userId = window.prompt(
         "Select user by copying ID:\n\n" + userList
@@ -58,6 +67,7 @@ function Assets() {
       });
 
       setMessage("Asset assigned successfully");
+
       fetchAssets();
     } catch (error) {
       setMessage(error.response?.data?.message || "Failed to assign asset");
@@ -67,7 +77,9 @@ function Assets() {
   const handleUnassign = async (id) => {
     try {
       await API.put(`/assets/${id}/unassign`);
+
       setMessage("Asset unassigned successfully");
+
       fetchAssets();
     } catch (error) {
       setMessage(error.response?.data?.message || "Failed to unassign asset");
@@ -89,112 +101,62 @@ function Assets() {
   });
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#f4f7fb",
-        padding: "30px",
-        fontFamily: "Arial, sans-serif",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: "1200px",
-          margin: "0 auto",
-          backgroundColor: "#fff",
-          padding: "24px",
-          borderRadius: "12px",
-          boxShadow: "0 4px 16px rgba(0,0,0,0.08)",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: "20px",
-            flexWrap: "wrap",
-            gap: "10px",
-          }}
-        >
-          <h1 style={{ margin: 0, color: "#1f2937" }}>Assets Management</h1>
+    <div style={styles.page}>
+      <div style={styles.overlay}></div>
 
-          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+      <div style={styles.container}>
+        {/* HEADER */}
+        <div style={styles.header}>
+          <div>
+            <p style={styles.smallText}>ASSET INVENTORY</p>
+
+            <h1 style={styles.title}>Assets Management</h1>
+
+            <p style={styles.subtitle}>
+              Manage, assign, and monitor all organizational assets.
+            </p>
+          </div>
+
+          <div style={styles.headerActions}>
             {isAdmin && (
               <button
                 onClick={() => navigate("/add-asset")}
-                style={{
-                  padding: "10px 16px",
-                  backgroundColor: "#2563eb",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: "8px",
-                  cursor: "pointer",
-                }}
+                style={styles.primaryBtn}
               >
-                Add Asset
+                ➕ Add Asset
               </button>
             )}
 
             <button
               onClick={() => navigate("/dashboard")}
-              style={{
-                padding: "10px 16px",
-                backgroundColor: "#6b7280",
-                color: "#fff",
-                border: "none",
-                borderRadius: "8px",
-                cursor: "pointer",
-              }}
+              style={styles.secondaryBtn}
             >
-              Back to Dashboard
+              ⬅ Dashboard
             </button>
           </div>
         </div>
 
+        {/* MESSAGE */}
         {message && (
-          <p
-            style={{
-              backgroundColor: "#e0f2fe",
-              color: "#075985",
-              padding: "10px",
-              borderRadius: "8px",
-              marginBottom: "20px",
-            }}
-          >
+          <div style={styles.messageBox}>
             {message}
-          </p>
+          </div>
         )}
 
-        <div
-          style={{
-            display: "flex",
-            gap: "15px",
-            marginBottom: "20px",
-            flexWrap: "wrap",
-          }}
-        >
+        {/* FILTERS */}
+        <div style={styles.filterCard}>
           <input
             type="text"
-            placeholder="Search by asset name"
+            placeholder="🔍 Search asset name..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            style={{
-              padding: "10px",
-              width: "250px",
-              border: "1px solid #ccc",
-              borderRadius: "8px",
-            }}
+            style={styles.searchInput}
           />
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            style={{
-              padding: "10px",
-              border: "1px solid #ccc",
-              borderRadius: "8px",
-            }}
+            style={styles.select}
           >
             <option value="All">All Status</option>
             <option value="Available">Available</option>
@@ -205,11 +167,7 @@ function Assets() {
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            style={{
-              padding: "10px",
-              border: "1px solid #ccc",
-              borderRadius: "8px",
-            }}
+            style={styles.select}
           >
             <option value="All">All Categories</option>
             <option value="IT Asset">IT Asset</option>
@@ -218,137 +176,351 @@ function Assets() {
           </select>
         </div>
 
-        <div style={{ overflowX: "auto" }}>
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              backgroundColor: "#fff",
-            }}
-          >
-            <thead>
-              <tr style={{ backgroundColor: "#f3f4f6" }}>
-                <th style={thStyle}>Name</th>
-                <th style={thStyle}>Category</th>
-                <th style={thStyle}>Serial Number</th>
-                <th style={thStyle}>Status</th>
-                <th style={thStyle}>Location</th>
-                <th style={thStyle}>Assigned To</th>
-                {isAdmin && <th style={thStyle}>Actions</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {filteredAssets.length > 0 ? (
-                filteredAssets.map((asset) => (
-                  <tr key={asset._id} style={{ borderBottom: "1px solid #e5e7eb" }}>
-                    <td style={tdStyle}>{asset.name}</td>
-                    <td style={tdStyle}>{asset.category}</td>
-                    <td style={tdStyle}>{asset.serialNumber || "-"}</td>
-                    <td style={tdStyle}>{asset.status}</td>
-                    <td style={tdStyle}>{asset.location || "-"}</td>
-                    <td style={tdStyle}>
-                      {asset.assignedTo ? asset.assignedTo.name : "Not Assigned"}
-                    </td>
+        {/* TABLE */}
+        <div style={styles.tableCard}>
+          <div style={{ overflowX: "auto" }}>
+            <table style={styles.table}>
+              <thead>
+                <tr style={styles.tableHead}>
+                  <th style={styles.th}>Name</th>
+                  <th style={styles.th}>Category</th>
+                  <th style={styles.th}>Serial Number</th>
+                  <th style={styles.th}>Status</th>
+                  <th style={styles.th}>Location</th>
+                  <th style={styles.th}>Assigned To</th>
 
-                    {isAdmin && (
-                      <td style={tdStyle}>
-                        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                          <button
-                            onClick={() => navigate(`/edit-asset/${asset._id}`)}
-                            style={editBtn}
-                          >
-                            Edit
-                          </button>
+                  {isAdmin && (
+                    <th style={styles.th}>Actions</th>
+                  )}
+                </tr>
+              </thead>
 
-                          <button
-                            onClick={() => handleDelete(asset._id)}
-                            style={deleteBtn}
-                          >
-                            Delete
-                          </button>
-
-                          <button
-                            onClick={() => handleAssign(asset._id)}
-                            style={assignBtn}
-                          >
-                            Assign
-                          </button>
-
-                          <button
-                            onClick={() => handleUnassign(asset._id)}
-                            style={unassignBtn}
-                          >
-                            Unassign
-                          </button>
+              <tbody>
+                {filteredAssets.length > 0 ? (
+                  filteredAssets.map((asset) => (
+                    <tr key={asset._id} style={styles.row}>
+                      <td style={styles.td}>
+                        <div style={styles.assetName}>
+                          💼 {asset.name}
                         </div>
                       </td>
-                    )}
+
+                      <td style={styles.td}>
+                        {asset.category}
+                      </td>
+
+                      <td style={styles.td}>
+                        {asset.serialNumber || "-"}
+                      </td>
+
+                      <td style={styles.td}>
+                        <span
+                          style={{
+                            ...styles.statusBadge,
+                            background:
+                              asset.status === "Available"
+                                ? "rgba(16,185,129,0.18)"
+                                : asset.status === "Assigned"
+                                ? "rgba(59,130,246,0.18)"
+                                : "rgba(245,158,11,0.18)",
+
+                            color:
+                              asset.status === "Available"
+                                ? "#10b981"
+                                : asset.status === "Assigned"
+                                ? "#60a5fa"
+                                : "#f59e0b",
+                          }}
+                        >
+                          {asset.status}
+                        </span>
+                      </td>
+
+                      <td style={styles.td}>
+                        {asset.location || "-"}
+                      </td>
+
+                      <td style={styles.td}>
+                        {asset.assignedTo
+                          ? asset.assignedTo.name
+                          : "Not Assigned"}
+                      </td>
+
+                      {isAdmin && (
+                        <td style={styles.td}>
+                          <div style={styles.actionGroup}>
+                            <button
+                              onClick={() =>
+                                navigate(`/edit-asset/${asset._id}`)
+                              }
+                              style={styles.editBtn}
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              onClick={() =>
+                                handleDelete(asset._id)
+                              }
+                              style={styles.deleteBtn}
+                            >
+                              Delete
+                            </button>
+
+                            <button
+                              onClick={() =>
+                                handleAssign(asset._id)
+                              }
+                              style={styles.assignBtn}
+                            >
+                              Assign
+                            </button>
+
+                            <button
+                              onClick={() =>
+                                handleUnassign(asset._id)
+                              }
+                              style={styles.unassignBtn}
+                            >
+                              Unassign
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={isAdmin ? "7" : "6"}
+                      style={styles.emptyRow}
+                    >
+                      No matching assets found
+                    </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan={isAdmin ? "7" : "6"}
-                    style={{ padding: "20px", textAlign: "center" }}
-                  >
-                    No matching assets found
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-const thStyle = {
-  padding: "12px",
-  textAlign: "left",
-  borderBottom: "1px solid #d1d5db",
-  color: "#374151",
+const glass = {
+  background: "rgba(255,255,255,0.08)",
+  border: "1px solid rgba(255,255,255,0.1)",
+  backdropFilter: "blur(18px)",
+  borderRadius: "24px",
 };
 
-const tdStyle = {
-  padding: "12px",
-  textAlign: "left",
-};
+const styles = {
+  page: {
+    minHeight: "100vh",
+    background:
+      "radial-gradient(circle at top left, #1d4ed8 0, transparent 25%), radial-gradient(circle at bottom right, #06b6d4 0, transparent 25%), linear-gradient(135deg, #020617 0%, #0f172a 50%, #111827 100%)",
+    padding: "40px",
+    color: "#fff",
+    position: "relative",
+  },
 
-const editBtn = {
-  padding: "8px 12px",
-  backgroundColor: "#2563eb",
-  color: "#fff",
-  border: "none",
-  borderRadius: "6px",
-  cursor: "pointer",
-};
+  overlay: {
+    position: "absolute",
+    inset: 0,
+    background:
+      "linear-gradient(to bottom right, rgba(255,255,255,0.02), transparent)",
+  },
 
-const deleteBtn = {
-  padding: "8px 12px",
-  backgroundColor: "#dc2626",
-  color: "#fff",
-  border: "none",
-  borderRadius: "6px",
-  cursor: "pointer",
-};
+  container: {
+    position: "relative",
+    zIndex: 2,
+    maxWidth: "1450px",
+    margin: "0 auto",
+  },
 
-const assignBtn = {
-  padding: "8px 12px",
-  backgroundColor: "#059669",
-  color: "#fff",
-  border: "none",
-  borderRadius: "6px",
-  cursor: "pointer",
-};
+  header: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: "20px",
+    marginBottom: "30px",
+  },
 
-const unassignBtn = {
-  padding: "8px 12px",
-  backgroundColor: "#d97706",
-  color: "#fff",
-  border: "none",
-  borderRadius: "6px",
-  cursor: "pointer",
+  smallText: {
+    color: "#93c5fd",
+    letterSpacing: "1px",
+    fontWeight: "700",
+    marginBottom: "8px",
+  },
+
+  title: {
+    margin: 0,
+    fontSize: "42px",
+    fontWeight: "800",
+  },
+
+  subtitle: {
+    color: "#cbd5e1",
+    marginTop: "10px",
+  },
+
+  headerActions: {
+    display: "flex",
+    gap: "14px",
+    flexWrap: "wrap",
+  },
+
+  primaryBtn: {
+    padding: "14px 20px",
+    borderRadius: "14px",
+    border: "none",
+    background: "linear-gradient(135deg,#2563eb,#06b6d4)",
+    color: "#fff",
+    fontWeight: "700",
+    cursor: "pointer",
+  },
+
+  secondaryBtn: {
+    padding: "14px 20px",
+    borderRadius: "14px",
+    border: "none",
+    background: "rgba(255,255,255,0.12)",
+    color: "#fff",
+    fontWeight: "700",
+    cursor: "pointer",
+  },
+
+  messageBox: {
+    ...glass,
+    padding: "16px",
+    marginBottom: "24px",
+    color: "#dbeafe",
+  },
+
+  filterCard: {
+    ...glass,
+    padding: "22px",
+    marginBottom: "26px",
+    display: "flex",
+    gap: "16px",
+    flexWrap: "wrap",
+  },
+
+  searchInput: {
+    flex: 1,
+    minWidth: "260px",
+    padding: "14px",
+    borderRadius: "14px",
+    border: "1px solid rgba(255,255,255,0.1)",
+    background: "rgba(255,255,255,0.08)",
+    color: "#fff",
+    outline: "none",
+  },
+
+  select: {
+    padding: "14px",
+    borderRadius: "14px",
+    border: "1px solid rgba(255,255,255,0.1)",
+    background: "rgba(255,255,255,0.08)",
+    color: "#fff",
+    outline: "none",
+  },
+
+  tableCard: {
+    ...glass,
+    padding: "22px",
+  },
+
+  table: {
+    width: "100%",
+    borderCollapse: "collapse",
+  },
+
+  tableHead: {
+    background: "rgba(255,255,255,0.05)",
+  },
+
+  th: {
+    padding: "18px",
+    textAlign: "left",
+    color: "#cbd5e1",
+    fontWeight: "700",
+    borderBottom: "1px solid rgba(255,255,255,0.08)",
+  },
+
+  row: {
+    borderBottom: "1px solid rgba(255,255,255,0.06)",
+  },
+
+  td: {
+    padding: "18px",
+    color: "#f8fafc",
+  },
+
+  assetName: {
+    fontWeight: "700",
+  },
+
+  statusBadge: {
+    padding: "8px 14px",
+    borderRadius: "999px",
+    fontWeight: "700",
+    fontSize: "13px",
+  },
+
+  actionGroup: {
+    display: "flex",
+    gap: "8px",
+    flexWrap: "wrap",
+  },
+
+  editBtn: {
+    padding: "10px 14px",
+    border: "none",
+    borderRadius: "10px",
+    background: "#2563eb",
+    color: "#fff",
+    cursor: "pointer",
+    fontWeight: "700",
+  },
+
+  deleteBtn: {
+    padding: "10px 14px",
+    border: "none",
+    borderRadius: "10px",
+    background: "#dc2626",
+    color: "#fff",
+    cursor: "pointer",
+    fontWeight: "700",
+  },
+
+  assignBtn: {
+    padding: "10px 14px",
+    border: "none",
+    borderRadius: "10px",
+    background: "#059669",
+    color: "#fff",
+    cursor: "pointer",
+    fontWeight: "700",
+  },
+
+  unassignBtn: {
+    padding: "10px 14px",
+    border: "none",
+    borderRadius: "10px",
+    background: "#d97706",
+    color: "#fff",
+    cursor: "pointer",
+    fontWeight: "700",
+  },
+
+  emptyRow: {
+    textAlign: "center",
+    padding: "30px",
+    color: "#cbd5e1",
+  },
 };
 
 export default Assets;
