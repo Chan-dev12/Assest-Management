@@ -10,6 +10,79 @@ const llm = new ChatGroq({
   maxRetries: 2,
 });
 
+const intents = {
+  available: [
+    "available",
+    "available assets",
+    "free assets",
+    "free",
+    "unassigned assets",
+  ],
+
+  assigned: [
+    "assigned",
+    "assigned assets",
+    "allocated",
+    "allocated assets",
+  ],
+
+  maintenance: [
+    "maintenance",
+    "maintenance assets",
+    "repair",
+    "repair assets",
+  ],
+
+  total: [
+    "total",
+    "total assets",
+    "all assets",
+    "asset count",
+    "how many assets",
+  ],
+
+  users: [
+    "users",
+    "total users",
+    "user count",
+    "how many users",
+  ],
+
+  myassets: [
+    "my assets",
+    "my asset",
+    "assigned to me",
+    "my assigned assets",
+  ],
+
+  help: [
+    "help",
+    "asset",
+    "assets",
+    "commands",
+  ],
+};
+
+function detectIntent(message) {
+  let bestIntent = null;
+  let bestScore = 0;
+
+  for (const intent in intents) {
+    const match = stringSimilarity.findBestMatch(message, intents[intent]);
+
+    if (match.bestMatch.rating > bestScore) {
+      bestScore = match.bestMatch.rating;
+      bestIntent = intent;
+    }
+  }
+
+  if (bestScore >= 0.35) {
+    return bestIntent;
+  }
+
+  return null;
+}
+
 const askLLM = async (userMessage, userRole, chatHistory = []) => {
   const messages = [
     {
@@ -23,6 +96,7 @@ Rules:
 - Keep answers short and clear.
 - Do not invent asset counts.
 - If role is not admin, deny admin-only data.
+- If the user asks about actual asset counts, tell them to ask using commands like available assets, assigned assets, my assets, total assets, maintenance assets, or total users.
       `,
     },
     ...chatHistory,
@@ -37,41 +111,24 @@ Rules:
   return response.content || "I could not generate a response.";
 };
 
-// FUZZY MATCH FUNCTION
-const isSimilar = (message, keywords) => {
-  const words = message.split(" ");
-
-  for (const word of words) {
-    const match = stringSimilarity.findBestMatch(word, keywords);
-
-    if (match.bestMatch.rating > 0.7) {
-      return true;
-    }
-  }
-
-  return false;
-};
-
 const chatbotReply = async (req, res) => {
   try {
     const message = (req.body.message || "").toLowerCase().trim();
-
     const originalMessage = req.body.message || "";
-
     const chatHistory = req.body.history || [];
 
-    const userRole = req.user?.role || "user";
+    if (!message) {
+      return res.status(400).json({
+        reply: "Message is required",
+      });
+    }
 
+    const userRole = req.user?.role || "user";
     const userId = req.user?._id || req.user?.id;
 
-    // AVAILABLE
-    if (
-      isSimilar(message, [
-        "available",
-        "free",
-        "unassigned",
-      ])
-    ) {
+    const intent = detectIntent(message);
+
+    if (intent === "available") {
       const count = await Asset.countDocuments({
         status: { $regex: /^available$/i },
       });
@@ -81,13 +138,7 @@ const chatbotReply = async (req, res) => {
       });
     }
 
-    // ASSIGNED
-    if (
-      isSimilar(message, [
-        "assigned",
-        "allocated",
-      ])
-    ) {
+    if (intent === "assigned") {
       const count = await Asset.countDocuments({
         status: { $regex: /^assigned$/i },
       });
@@ -97,62 +148,51 @@ const chatbotReply = async (req, res) => {
       });
     }
 
-    // MY ASSETS
-    if (
-      message.includes("my") &&
-      isSimilar(message, ["asset", "assets"])
-    ) {
+    if (intent === "myassets") {
       const assets = await Asset.find({
         assignedTo: userId,
       });
 
-      if (!assets.length) {
+      if (!assets || assets.length === 0) {
         return res.json({
           reply: "No assets assigned to you.",
         });
       }
 
-      const names = assets.map((a) => a.name).join(", ");
+      const names = assets.map((asset) => asset.name).join(", ");
 
       return res.json({
         reply: `Your assets: ${names}`,
       });
     }
 
-    // ADMIN ONLY
+    if (intent === "help") {
+      return res.json({
+        reply:
+          "Try asking: available assets, assigned assets, my assets, total assets, maintenance assets, or total users.",
+      });
+    }
+
     if (
-      isSimilar(message, [
-        "total",
-        "maintenance",
-        "repair",
-        "users",
-      ])
+      intent === "total" ||
+      intent === "maintenance" ||
+      intent === "users"
     ) {
       if (userRole !== "admin") {
         return res.json({
-          reply:
-            "You are not authorized to access that information.",
+          reply: "You are not authorized to access that information.",
         });
       }
 
-      // TOTAL USERS
-      if (
-        isSimilar(message, ["users"])
-      ) {
-        const totalUsers = await User.countDocuments();
+      if (intent === "total") {
+        const total = await Asset.countDocuments();
 
         return res.json({
-          reply: `Total users: ${totalUsers}`,
+          reply: `Total assets: ${total}`,
         });
       }
 
-      // MAINTENANCE
-      if (
-        isSimilar(message, [
-          "maintenance",
-          "repair",
-        ])
-      ) {
+      if (intent === "maintenance") {
         const count = await Asset.countDocuments({
           status: { $regex: /^maintenance$/i },
         });
@@ -162,39 +202,17 @@ const chatbotReply = async (req, res) => {
         });
       }
 
-      // TOTAL ASSETS
-      if (
-        isSimilar(message, ["total"])
-      ) {
-        const total = await Asset.countDocuments();
+      if (intent === "users") {
+        const count = await User.countDocuments();
 
         return res.json({
-          reply: `Total assets: ${total}`,
+          reply: `Total users: ${count}`,
         });
       }
     }
 
-    // HELP
-    if (
-      isSimilar(message, [
-        "asset",
-        "assets",
-        "help",
-      ])
-    ) {
-      return res.json({
-        reply:
-          "Try asking: available assets, assigned assets, my assets, total assets, maintenance assets, or total users.",
-      });
-    }
-
-    // LLM FALLBACK
     try {
-      const llmReply = await askLLM(
-        originalMessage,
-        userRole,
-        chatHistory
-      );
+      const llmReply = await askLLM(originalMessage, userRole, chatHistory);
 
       return res.json({
         reply: llmReply,
@@ -204,7 +222,7 @@ const chatbotReply = async (req, res) => {
 
       return res.json({
         reply:
-          "I couldn't understand that completely. Try asking about assets, users, available assets, assigned assets, or maintenance.",
+          "I couldn't understand that completely. Try asking about available assets, assigned assets, my assets, total assets, maintenance assets, or total users.",
       });
     }
   } catch (error) {
