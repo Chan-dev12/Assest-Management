@@ -55,12 +55,7 @@ const intents = {
     "my assigned assets",
   ],
 
-  help: [
-    "help",
-    "asset",
-    "assets",
-    "commands",
-  ],
+  help: ["help", "asset", "assets", "commands"],
 };
 
 function detectIntent(message) {
@@ -119,7 +114,7 @@ const chatbotReply = async (req, res) => {
 
     if (!message) {
       return res.status(400).json({
-        reply: "Message is required",
+        reply: "Please enter a message so I can help you with asset details.",
       });
     }
 
@@ -134,7 +129,7 @@ const chatbotReply = async (req, res) => {
       });
 
       return res.json({
-        reply: `Available assets: ${count}`,
+        reply: `There are currently ${count} assets available in the system. These assets are not assigned to any user and can be allocated when needed.`,
       });
     }
 
@@ -144,7 +139,7 @@ const chatbotReply = async (req, res) => {
       });
 
       return res.json({
-        reply: `Assigned assets: ${count}`,
+        reply: `There are currently ${count} assets assigned to users. These assets are already allocated and are not available for new assignment.`,
       });
     }
 
@@ -155,21 +150,22 @@ const chatbotReply = async (req, res) => {
 
       if (!assets || assets.length === 0) {
         return res.json({
-          reply: "No assets assigned to you.",
+          reply:
+            "You currently do not have any assets assigned to you in the system.",
         });
       }
 
       const names = assets.map((asset) => asset.name).join(", ");
 
       return res.json({
-        reply: `Your assets: ${names}`,
+        reply: `The assets currently assigned to you are: ${names}.`,
       });
     }
 
     if (intent === "help") {
       return res.json({
         reply:
-          "Try asking: available assets, assigned assets, my assets, total assets, maintenance assets, or total users.",
+          "You can ask me questions like: available assets, assigned assets, my assets, total assets, maintenance assets, or total users.",
       });
     }
 
@@ -180,7 +176,8 @@ const chatbotReply = async (req, res) => {
     ) {
       if (userRole !== "admin") {
         return res.json({
-          reply: "You are not authorized to access that information.",
+          reply:
+            "You are not authorized to access this information. Only admin users can view total assets, maintenance assets, and total users.",
         });
       }
 
@@ -188,7 +185,7 @@ const chatbotReply = async (req, res) => {
         const total = await Asset.countDocuments();
 
         return res.json({
-          reply: `Total assets: ${total}`,
+          reply: `There are ${total} assets in total in the asset management system, including available, assigned, and maintenance assets.`,
         });
       }
 
@@ -198,7 +195,7 @@ const chatbotReply = async (req, res) => {
         });
 
         return res.json({
-          reply: `Maintenance assets: ${count}`,
+          reply: `There are currently ${count} assets under maintenance. These assets may need repair, inspection, or service before reuse.`,
         });
       }
 
@@ -206,7 +203,7 @@ const chatbotReply = async (req, res) => {
         const count = await User.countDocuments();
 
         return res.json({
-          reply: `Total users: ${count}`,
+          reply: `There are currently ${count} registered users in the system.`,
         });
       }
     }
@@ -229,7 +226,8 @@ const chatbotReply = async (req, res) => {
     console.error("Chatbot controller error:", error);
 
     return res.status(500).json({
-      reply: "Server error",
+      reply:
+        "Something went wrong while processing your request. Please try again.",
     });
   }
 };
