@@ -294,16 +294,13 @@ Do not commit:
 node_modules/
 ```
 
-## Future Improvements
+## Screenshots
+<img width="1902" height="994" alt="image" src="https://github.com/user-attachments/assets/d6021e33-8aa4-40ab-b531-c8212dea49f1" />
+<img width="1899" height="988" alt="image" src="https://github.com/user-attachments/assets/c1d9aed6-bdeb-40e7-9ac2-9f607d1c3542" />
+<img width="1916" height="994" alt="image" src="https://github.com/user-attachments/assets/13b1ff71-5588-4045-8876-a14d064c2955" />
+<img width="1919" height="988" alt="image" src="https://github.com/user-attachments/assets/09cda03e-c4aa-4776-a11c-f756e39c50f7" />
+<img width="1900" height="988" alt="image" src="https://github.com/user-attachments/assets/a6cd3d1d-855e-4b74-9bdd-8d0e5dc9788d" />
 
-- Add better NLP intent detection
-- Add full LangChain tool calling
-- Add RAG for asset policy documents
-- Add analytics dashboard
-- Add asset usage reports
-- Add email notifications
-- Improve chatbot UI
-- Add deployment support
 
 ## Project Summary
 
